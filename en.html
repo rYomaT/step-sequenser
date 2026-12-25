@@ -92,7 +92,7 @@
           Step Sequencer & Color Mapping
         </h1>
         <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-          16「」「Color Meaning」
+          Compare display format and color meaning in real time with the same 16-step sound
         </p>
       </div>
       <!-- Play -->
@@ -112,7 +112,7 @@
           </button>
 
           <button id="presetBtn" class="touch-pad px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition">
-            Init Pattern
+            Initial Pattern
           </button>
 
           <button id="clearBtn" class="touch-pad px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800 active:scale-95 text-slate-300 border border-slate-700 transition">
@@ -157,7 +157,7 @@
 
         <!-- 2. Color Mode -->
         <div class="flex flex-col gap-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Color Mode（Color Meaning）</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Color Meaning (Sound / Velocity / Probability / Phase)</span>
           <div class="grid grid-cols-4 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5">
             <button data-color="sound" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-slate-800 text-white">Sound</button>
             <button data-color="velocity" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Velocity</button>
@@ -168,7 +168,7 @@
 
         <!-- 3. Edit Tool -->
         <div class="flex flex-col gap-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Edit Tool</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Tap Edit Tool (Velocity / Probability)</span>
           <div class="grid grid-cols-3 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5">
             <button data-tool="toggle" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-sky-500/20 text-sky-300 border border-sky-500/40">ON/OFF</button>
             <button data-tool="velocity" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Velocity</button>
@@ -201,16 +201,16 @@
           <canvas id="circleCanvas" class="w-full h-full block cursor-pointer touch-pad"></canvas>
         </div>
         <p class="text-[11px] text-slate-400 mt-2 text-center">
-          （: Hi-Hat / Mid: Snare / : Kick）
+          Tap dots to edit (outer: Hi-Hat / middle: Snare / inner: Kick)
         </p>
       </div>
 
     </main>
 
-    <!-- ：Color ModeLegend（Legend） -->
+    <!-- : Color ModeLegend（Legend） -->
     <footer class="bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div id="legendTitle" class="text-xs font-bold text-slate-200 whitespace-nowrap">
-        Legend：Sound (Color Coding)
+        Legend: Sound (Low / Mid / High)
       </div>
       <div id="legendItems" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-300">
         <!-- JS -->
@@ -596,26 +596,26 @@
         </span>`;
 
       if (colorMode === 'sound') {
-        titleEl.textContent = 'Legend：Sound (Color Coding)';
+        titleEl.textContent = 'Legend: Sound (Low / Mid / High)';
         itemsEl.innerHTML =
           chip('#fb7185', 'Kick（Low）') +
           chip('#38bdf8', 'Snare（Mid）') +
           chip('#fbbf24', 'Hi-Hat（High）');
       } else if (colorMode === 'velocity') {
-        titleEl.textContent = 'Legend：Velocity (Velocity Heatmap)';
+        titleEl.textContent = 'Legend: Velocity (Velocity Heatmap)';
         itemsEl.innerHTML =
           chip(VELOCITY_COLORS[1], 'Weak (35%)') +
           chip(VELOCITY_COLORS[2], 'Mid (68%)') +
           chip(VELOCITY_COLORS[3], 'Strong (100%)');
       } else if (colorMode === 'prob') {
-        titleEl.textContent = 'Legend：Probability (Probability)';
+        titleEl.textContent = 'Legend: Probability (Probability)';
         itemsEl.innerHTML =
           chip(PROB_COLORS[100], '100% Always') +
           chip(PROB_COLORS[75], '75%') +
           chip(PROB_COLORS[50], '50%') +
           chip(PROB_COLORS[25], '25% Rare');
       } else {
-        titleEl.textContent = 'Legend：Phase (Phase)';
+        titleEl.textContent = 'Legend: Phase (Phase)';
         itemsEl.innerHTML =
           '<span class="text-slate-400">(1):</span>' +
           chip(POLY_PALETTE[0], '1()') +
