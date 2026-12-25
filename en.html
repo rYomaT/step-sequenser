@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    /* カスタムフォントとダークスタジオ基調のスタイリング */
+    /*  */
     body {
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       background-color: #090b10;
@@ -20,7 +20,7 @@
       overscroll-behavior: none;
     }
 
-    /* スライダーのカスタマイズ */
+    /*  */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -50,7 +50,7 @@
       border: 2px solid #0f172a;
     }
 
-    /* 発音時のパルスアニメーション */
+    /*  */
     @keyframes hit-pulse {
       0% { transform: scale(1.18); filter: brightness(1.45); }
       100% { transform: scale(1); filter: brightness(1); }
@@ -59,7 +59,7 @@
       animation: hit-pulse 0.16s ease-out;
     }
 
-    /* Grid領域のスクロールバーを控えめに */
+    /* Grid */
     .grid-scroll::-webkit-scrollbar {
       height: 6px;
     }
@@ -72,7 +72,7 @@
       border-radius: 999px;
     }
 
-    /* タッチ操作の快適化 */
+    /*  */
     .touch-pad {
       touch-action: manipulation;
       user-select: none;
@@ -81,10 +81,10 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-sky-500/30">
 
-  <!-- メインコンテナ -->
+  <!--  -->
   <div class="w-full max-w-4xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col gap-3 sm:gap-4 flex-1">
 
-    <!-- ヘッダー -->
+    <!--  -->
     <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg backdrop-blur">
       <div>
         <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
@@ -92,19 +92,19 @@
           Step Sequencer & Color Mapping
         </h1>
         <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-          同じ16ステップの音で「表示形式」と「色の意味」をリアルタイム比較
+          16「」「Color Meaning」
         </p>
       </div>
-      <!-- Playステータスバッジ -->
+      <!-- Play -->
       <div id="statusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
         Stopped
       </div>
     </header>
 
-    <!-- コントロールバー（Play・BPM・Swing・パターン操作） -->
+    <!-- （PlayBPMSwing） -->
     <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg flex flex-col gap-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <!-- Play・Stop・プリセット・Clear -->
+        <!-- PlayStopClear -->
         <div class="flex items-center gap-2 flex-wrap">
           <button id="playBtn" class="touch-pad flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 transition shadow-[0_0_15px_rgba(16,185,129,0.4)]">
             <svg id="playIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
@@ -112,7 +112,7 @@
           </button>
 
           <button id="presetBtn" class="touch-pad px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition">
-            初期パターン
+            Init Pattern
           </button>
 
           <button id="clearBtn" class="touch-pad px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800 active:scale-95 text-slate-300 border border-slate-700 transition">
@@ -120,7 +120,7 @@
           </button>
         </div>
 
-        <!-- BPM & Swing調整 -->
+        <!-- BPM & Swing -->
         <div class="flex flex-wrap items-center gap-4 flex-1 justify-end min-w-[240px]">
           <!-- BPM -->
           <div class="flex items-center gap-2">
@@ -140,11 +140,11 @@
         </div>
       </div>
 
-      <!-- 表示モード切替・Color Mode切替・編集ツール -->
+      <!-- ViewColor ModeEdit Tool -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2.5 border-t border-slate-800/80">
-        <!-- 1. 表示モード（タブ） -->
+        <!-- 1. View（） -->
         <div class="flex flex-col gap-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">表示モード</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">View</span>
           <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
             <button data-view="grid" class="view-tab touch-pad py-1.5 px-2 rounded-lg text-xs font-bold transition bg-slate-800 text-white shadow">
               Grid
@@ -157,76 +157,76 @@
 
         <!-- 2. Color Mode -->
         <div class="flex flex-col gap-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Color Mode（色の意味）</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Color Mode（Color Meaning）</span>
           <div class="grid grid-cols-4 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5">
-            <button data-color="sound" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-slate-800 text-white">音色</button>
-            <button data-color="velocity" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">強弱</button>
-            <button data-color="prob" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">確率</button>
-            <button data-color="poly" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">位相</button>
+            <button data-color="sound" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-slate-800 text-white">Sound</button>
+            <button data-color="velocity" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Velocity</button>
+            <button data-color="prob" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Probability</button>
+            <button data-color="poly" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Phase</button>
           </div>
         </div>
 
-        <!-- 3. タップ編集ツール -->
+        <!-- 3. Edit Tool -->
         <div class="flex flex-col gap-1">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">タップ時の編集ツール</span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Edit Tool</span>
           <div class="grid grid-cols-3 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5">
             <button data-tool="toggle" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-sky-500/20 text-sky-300 border border-sky-500/40">ON/OFF</button>
-            <button data-tool="velocity" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">強弱変更</button>
-            <button data-tool="prob" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">確率変更</button>
+            <button data-tool="velocity" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Velocity</button>
+            <button data-tool="prob" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">Probability</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- メインビューエリア（Grid / Rhythm Circle） -->
+    <!-- （Grid / Rhythm Circle） -->
     <main class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 sm:p-5 shadow-xl flex flex-col justify-center min-h-[270px] sm:min-h-[340px] relative overflow-hidden">
 
-      <!-- 1. Grid（ステップシーケンサー）ビュー -->
+      <!-- 1. Grid（） -->
       <div id="gridView" class="w-full overflow-x-auto grid-scroll pb-1">
         <div class="min-w-[600px] flex flex-col gap-2.5">
-          <!-- ステップ番号ヘッダー -->
+          <!--  -->
           <div class="grid grid-cols-[90px_repeat(16,1fr)] gap-1.5 items-center text-center">
             <div class="text-[11px] font-semibold text-slate-500 text-left pl-1">TRACK</div>
             <div id="stepNumbers" class="contents"></div>
           </div>
 
-          <!-- トラック行コンテナ -->
+          <!--  -->
           <div id="tracksContainer" class="flex flex-col gap-2.5"></div>
         </div>
       </div>
 
-      <!-- 2. Rhythm Circle（円環表示）ビュー -->
+      <!-- 2. Rhythm Circle（） -->
       <div id="circleView" class="hidden w-full flex flex-col items-center justify-center">
         <div class="relative w-full max-w-[360px] aspect-square">
           <canvas id="circleCanvas" class="w-full h-full block cursor-pointer touch-pad"></canvas>
         </div>
         <p class="text-[11px] text-slate-400 mt-2 text-center">
-          円上のドットをタップして直接編集できます（外周: Hi-Hat / 中周: Snare / 内周: Kick）
+          （: Hi-Hat / Mid: Snare / : Kick）
         </p>
       </div>
 
     </main>
 
-    <!-- 下部：Color Mode凡例（Legend） -->
+    <!-- ：Color ModeLegend（Legend） -->
     <footer class="bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div id="legendTitle" class="text-xs font-bold text-slate-200 whitespace-nowrap">
-        凡例：音色 (Color Coding)
+        Legend：Sound (Color Coding)
       </div>
       <div id="legendItems" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-300">
-        <!-- JSで動的に描画 -->
+        <!-- JS -->
       </div>
     </footer>
 
   </div>
 
-  <!-- アプリケーションロジック -->
+  <!--  -->
   <script>
     /**
-     * Web Audio API ドラムシンセ & ステップシーケンサー
+     * Web Audio API  & 
      */
 
     // =========================================================================
-    // 1. 状態・定数定義
+    // 1. 
     // =========================================================================
     const STEPS = 16;
     const TRACKS = [
@@ -235,34 +235,34 @@
       { id: 'hat',   name: 'Hi-Hat', label: 'Hi-Hat', soundColor: '#fbbf24', soundBg: 'rgba(251, 191, 36, 0.25)',  mute: false },
     ];
 
-    // 強弱レベル（1: 弱, 2: 中, 3: 強）
+    // Velocity（1: Weak, 2: Mid, 3: Strong）
     const VELOCITY_LEVELS = [1, 2, 3];
     const VELOCITY_GAIN = { 1: 0.35, 2: 0.68, 3: 1.0 };
-    const VELOCITY_LABELS = { 1: '弱', 2: '中', 3: '強' };
+    const VELOCITY_LABELS = { 1: 'Weak', 2: 'Mid', 3: 'Strong' };
     const VELOCITY_COLORS = {
-      1: '#3b82f6', // 寒色: ブルー（弱）
-      2: '#a855f7', // 中間: パープル（中）
-      3: '#f97316', // 暖色: オレンジ（強）
+      1: '#3b82f6', // : （Weak）
+      2: '#a855f7', // Mid: （Mid）
+      3: '#f97316', // : （Strong）
     };
 
-    // 発音確率レベル
+    // Probability
     const PROB_LEVELS = [100, 75, 50, 25];
     const PROB_COLORS = {
-      100: '#10b981', // エメラルド
-      75:  '#06b6d4', // シアン
-      50:  '#eab308', // イエロー
-      25:  '#f43f5e', // ローズ
+      100: '#10b981', // 
+      75:  '#06b6d4', // 
+      50:  '#eab308', // 
+      25:  '#f43f5e', // 
     };
 
-    // ポリリズム位相カラー（各トラックで異なる周期のグループを色相で可視化）
-    // Kick: 4拍グループ(4), Snare: 3拍グループ(3), Hi-Hat: 5拍グループ(5)
+    // Phase（）
+    // Kick: 4(4), Snare: 3(3), Hi-Hat: 5(5)
     const POLY_CYCLES = { kick: 4, snare: 3, hat: 5 };
     const POLY_PALETTE = ['#22d3ee', '#818cf8', '#f472b6', '#fb923c', '#a3e635'];
 
-    // 各ステップのデータ構造: { active: boolean, vel: 1|2|3, prob: 100|75|50|25 }
+    // : { active: boolean, vel: 1|2|3, prob: 100|75|50|25 }
     let pattern = {};
 
-    // UI・Play状態
+    // UIPlay
     let isPlaying = false;
     let bpm = 120;
     let swing = 0; // 0〜50 (%)
@@ -271,14 +271,14 @@
     let colorMode = 'sound';  // 'sound' | 'velocity' | 'prob' | 'poly'
     let editTool = 'toggle';  // 'toggle' | 'velocity' | 'prob'
 
-    // 発音フィードバック用の最終トリガー時刻（視覚パルス用）
+    // （）
     let lastHitTime = {
       kick:  new Array(STEPS).fill(0),
       snare: new Array(STEPS).fill(0),
       hat:   new Array(STEPS).fill(0),
     };
 
-    // スケジューラー用
+    // 
     let audioCtx = null;
     let noiseBuffer = null;
     let timerId = null;
@@ -288,7 +288,7 @@
     const scheduleAheadTime = 0.1; // sec
 
     // =========================================================================
-    // 2. パターン初期化
+    // 2. Reset Pattern
     // =========================================================================
     function createEmptyPattern() {
       const p = {};
@@ -304,7 +304,7 @@
 
     function loadPresetPattern() {
       pattern = createEmptyPattern();
-      // 基本の4つ打ち＋裏ハットのグルーヴ（強弱と確率も少し織り交ぜて違いを分かりやすく）
+      // 4＋（VelocityProbability）
       const kickSteps = [
         [0, 3, 100], [4, 3, 100], [8, 3, 100], [12, 3, 100], [14, 1, 50]
       ];
@@ -332,14 +332,14 @@
     }
 
     // =========================================================================
-    // 3. Web Audio API ドラム合成
+    // 3. Web Audio API 
     // =========================================================================
     function initAudio() {
       if (!audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContext();
 
-        // Snare・Hi-Hat用のホワイトノイズバッファを生成
+        // SnareHi-Hat
         const bufferSize = audioCtx.sampleRate * 1.0;
         noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
@@ -352,7 +352,7 @@
       }
     }
 
-    // Kick: ピッチエンベロープ付きサイン波＋アタックパンチ
+    // Kick: ＋
     function playKick(time, gainLevel) {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -369,9 +369,9 @@
       osc.stop(time + 0.3);
     }
 
-    // Snare: バンドパスノイズ＋短いボディ音
+    // Snare: ＋
     function playSnare(time, gainLevel) {
-      // ノイズ成分
+      // 
       const noise = audioCtx.createBufferSource();
       noise.buffer = noiseBuffer;
 
@@ -390,7 +390,7 @@
       noise.start(time);
       noise.stop(time + 0.18);
 
-      // ボディ音
+      // 
       const osc = audioCtx.createOscillator();
       const oscGain = audioCtx.createGain();
       osc.type = 'triangle';
@@ -405,7 +405,7 @@
       osc.stop(time + 0.11);
     }
 
-    // Hi-Hat: ハイパスノイズ（クローズド系）
+    // Hi-Hat: （）
     function playHat(time, gainLevel) {
       const noise = audioCtx.createBufferSource();
       noise.buffer = noiseBuffer;
@@ -433,12 +433,12 @@
     }
 
     // =========================================================================
-    // 4. スケジューラー（Swing・確率判定付き）
+    // 4. （SwingProbability）
     // =========================================================================
     function nextNote() {
       const secondsPerBeat = 60.0 / bpm;
       const sixteenth = secondsPerBeat * 0.25;
-      // Swing: 偶数ステップ（0,2,4...）を遅らせ、奇数ステップを早めてトータル長を保持
+      // Swing: （0,2,4...）、
       const swingOffset = (swing / 100) * (sixteenth * 0.66);
       if (scheduledStep % 2 === 0) {
         nextNoteTime += sixteenth + swingOffset;
@@ -452,13 +452,13 @@
       const nowMs = performance.now();
       const hitDelayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
 
-      // 各トラックのステップを判定・発音
+      // 
       TRACKS.forEach(track => {
         if (track.mute) return;
         const cell = pattern[track.id][stepIndex];
         if (!cell.active) return;
 
-        // 確率判定
+        // Probability
         const roll = Math.random() * 100;
         if (roll <= cell.prob) {
           triggerSound(track.id, time, cell.vel);
@@ -469,7 +469,7 @@
         }
       });
 
-      // プレイヘッド表示の更新
+      // 
       setTimeout(() => {
         currentStep = stepIndex;
         updatePlayheadUI();
@@ -503,7 +503,7 @@
         playBtn.classList.add('bg-rose-500', 'hover:bg-rose-400', 'shadow-[0_0_15px_rgba(244,63,94,0.45)]');
         playText.textContent = 'Stop';
         playIcon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
-        badge.textContent = 'Play中';
+        badge.textContent = 'PlayMid';
         badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
       } else {
         clearTimeout(timerId);
@@ -521,7 +521,7 @@
     }
 
     // =========================================================================
-    // 5. カラーマッピング計算ロジック
+    // 5. 
     // =========================================================================
     function getStepVisual(track, stepIndex, cell) {
       if (!cell.active) {
@@ -570,7 +570,7 @@
         };
       }
 
-      // colorMode === 'poly'（ポリリズム位相）
+      // colorMode === 'poly'（Phase）
       const cycle = POLY_CYCLES[track.id];
       const phaseIdx = stepIndex % cycle;
       const c = POLY_PALETTE[phaseIdx % POLY_PALETTE.length];
@@ -584,7 +584,7 @@
       };
     }
 
-    // 凡例（Legend）の更新
+    // Legend（Legend）
     function updateLegend() {
       const titleEl = document.getElementById('legendTitle');
       const itemsEl = document.getElementById('legendItems');
@@ -596,39 +596,39 @@
         </span>`;
 
       if (colorMode === 'sound') {
-        titleEl.textContent = '凡例：音色 (Color Coding)';
+        titleEl.textContent = 'Legend：Sound (Color Coding)';
         itemsEl.innerHTML =
-          chip('#fb7185', 'Kick（低音）') +
-          chip('#38bdf8', 'Snare（中音）') +
-          chip('#fbbf24', 'Hi-Hat（高音）');
+          chip('#fb7185', 'Kick（Low）') +
+          chip('#38bdf8', 'Snare（Mid）') +
+          chip('#fbbf24', 'Hi-Hat（High）');
       } else if (colorMode === 'velocity') {
-        titleEl.textContent = '凡例：強弱 (Velocity Heatmap)';
+        titleEl.textContent = 'Legend：Velocity (Velocity Heatmap)';
         itemsEl.innerHTML =
-          chip(VELOCITY_COLORS[1], '弱 (35%)') +
-          chip(VELOCITY_COLORS[2], '中 (68%)') +
-          chip(VELOCITY_COLORS[3], '強 (100%)');
+          chip(VELOCITY_COLORS[1], 'Weak (35%)') +
+          chip(VELOCITY_COLORS[2], 'Mid (68%)') +
+          chip(VELOCITY_COLORS[3], 'Strong (100%)');
       } else if (colorMode === 'prob') {
-        titleEl.textContent = '凡例：確率 (Probability)';
+        titleEl.textContent = 'Legend：Probability (Probability)';
         itemsEl.innerHTML =
-          chip(PROB_COLORS[100], '100% 必ず鳴る') +
+          chip(PROB_COLORS[100], '100% Always') +
           chip(PROB_COLORS[75], '75%') +
           chip(PROB_COLORS[50], '50%') +
-          chip(PROB_COLORS[25], '25% まれに鳴る');
+          chip(PROB_COLORS[25], '25% Rare');
       } else {
-        titleEl.textContent = '凡例：ポリリズム位相 (Phase)';
+        titleEl.textContent = 'Legend：Phase (Phase)';
         itemsEl.innerHTML =
-          '<span class="text-slate-400">周期の頭(1)から色相が回転:</span>' +
-          chip(POLY_PALETTE[0], '1拍目(頭)') +
+          '<span class="text-slate-400">(1):</span>' +
+          chip(POLY_PALETTE[0], '1()') +
           chip(POLY_PALETTE[1], '2') +
           chip(POLY_PALETTE[2], '3') +
           chip(POLY_PALETTE[3], '4') +
           chip(POLY_PALETTE[4], '5') +
-          '<span class="text-slate-500 text-[10px]">(Kick:4 / Snare:3 / Hat:5周期)</span>';
+          '<span class="text-slate-500 text-[10px]">(Kick:4 / Snare:3 / Hat:5)</span>';
       }
     }
 
     // =========================================================================
-    // 6. ステップ操作（編集ツール）
+    // 6. （Edit Tool）
     // =========================================================================
     function handleStepTap(trackId, stepIndex) {
       initAudio();
@@ -663,7 +663,7 @@
     }
 
     // =========================================================================
-    // 7. Gridビュー描画
+    // 7. Grid
     // =========================================================================
     function renderStepNumbers() {
       const container = document.getElementById('stepNumbers');
@@ -688,7 +688,7 @@
         const row = document.createElement('div');
         row.className = 'grid grid-cols-[90px_repeat(16,1fr)] gap-1.5 items-center';
 
-        // トラックヘッダー（ミュート切替可能）
+        // （）
         const head = document.createElement('button');
         head.className = `touch-pad flex flex-col items-start justify-center px-2.5 py-2 rounded-xl border text-left transition ${
           track.mute
@@ -700,7 +700,7 @@
             <span class="w-2 h-2 rounded-full" style="background:${track.soundColor}"></span>
             ${track.name}
           </span>
-          <span class="text-[10px] text-slate-400 leading-tight mt-0.5">${track.mute ? 'MUTE中' : track.label}</span>
+          <span class="text-[10px] text-slate-400 leading-tight mt-0.5">${track.mute ? 'MUTEMid' : track.label}</span>
         `;
         head.onclick = () => {
           track.mute = !track.mute;
@@ -709,7 +709,7 @@
         };
         row.appendChild(head);
 
-        // 16個のステップパッド
+        // 16
         for (let s = 0; s < STEPS; s++) {
           const cell = pattern[track.id][s];
           const vis = getStepVisual(track, s, cell);
@@ -768,12 +768,12 @@
       const btn = document.getElementById(`cell-${trackId}-${stepIndex}`);
       if (!btn) return;
       btn.classList.remove('step-hit');
-      void btn.offsetWidth; // reflowでアニメーション再発火
+      void btn.offsetWidth; // reflow
       btn.classList.add('step-hit');
     }
 
     // =========================================================================
-    // 8. Rhythm Circle（円環Canvas）描画 & タップ判定
+    // 8. Rhythm Circle（Canvas） & 
     // =========================================================================
     const circleCanvas = document.getElementById('circleCanvas');
     const ctx = circleCanvas.getContext('2d');
@@ -791,7 +791,7 @@
       circleLayout = {
         cx: rect.width / 2,
         cy: rect.height / 2,
-        // 内側から Kick, Snare, Hi-Hat
+        //  Kick, Snare, Hi-Hat
         radii: [size * 0.20, size * 0.31, size * 0.42],
         nodeRadius: size * 0.036,
       };
@@ -808,7 +808,7 @@
 
       const now = performance.now();
 
-      // 4拍ごとの補助線（十字）
+      // 4（）
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
       ctx.lineWidth = 1;
       for (let b = 0; b < 4; b++) {
@@ -819,7 +819,7 @@
         ctx.stroke();
       }
 
-      // プレイヘッド（回転する光線）
+      // （）
       if (currentStep >= 0) {
         const ang = (currentStep / STEPS) * Math.PI * 2 - Math.PI / 2;
         ctx.save();
@@ -834,18 +834,18 @@
         ctx.restore();
       }
 
-      // 各トラックのリングと16ステップのドット
+      // 16
       TRACKS.forEach((track, tIdx) => {
         const r = radii[tIdx];
 
-        // ベースリング
+        // 
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.strokeStyle = track.mute ? 'rgba(51,65,85,0.3)' : 'rgba(100,116,139,0.28)';
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        // 16ステップドット
+        // 16
         for (let s = 0; s < STEPS; s++) {
           const ang = (s / STEPS) * Math.PI * 2 - Math.PI / 2;
           const x = cx + Math.cos(ang) * r;
@@ -871,7 +871,7 @@
           }
           ctx.fill();
 
-          // 現在のステップは白枠強調
+          // Strong
           if (s === currentStep) {
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 2;
@@ -881,7 +881,7 @@
         }
       });
 
-      // 中央のステップ表示
+      // Mid
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '700 18px Inter, sans-serif';
       ctx.textAlign = 'center';
@@ -892,7 +892,7 @@
       ctx.fillText('STEP', cx, cy + 12);
     }
 
-    // 円環キャンバス上のタップで最寄りのドットをトグル
+    // 
     circleCanvas.addEventListener('click', (e) => {
       const rect = circleCanvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
@@ -922,7 +922,7 @@
     });
 
     // =========================================================================
-    // 9. UIイベントバインディング
+    // 9. UI
     // =========================================================================
     document.getElementById('playBtn').addEventListener('click', togglePlay);
     document.getElementById('presetBtn').addEventListener('click', () => {
@@ -953,7 +953,7 @@
       swingVal.textContent = `${swing}%`;
     });
 
-    // 表示モードタブ
+    // View
     document.querySelectorAll('.view-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         viewMode = btn.dataset.view;
@@ -974,7 +974,7 @@
       });
     });
 
-    // Color Modeタブ
+    // Color Mode
     document.querySelectorAll('.color-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         colorMode = btn.dataset.color;
@@ -989,7 +989,7 @@
       });
     });
 
-    // 編集ツールタブ
+    // Edit Tool
     document.querySelectorAll('.tool-tab').forEach(btn => {
       btn.addEventListener('click', () => {
         editTool = btn.dataset.tool;
@@ -1000,7 +1000,7 @@
       });
     });
 
-    // リサイズ対応
+    // 
     window.addEventListener('resize', () => {
       if (viewMode === 'circle') {
         resizeCircleCanvas();
@@ -1008,7 +1008,7 @@
       }
     });
 
-    // 初期描画
+    // 
     window.onload = () => {
       renderStepNumbers();
       updateLegend();
