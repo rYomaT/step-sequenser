@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Step Sequencer & Color Mapping Demo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    /* カスタムフォントとダークスタジオ基調のスタイリング */
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: #090b10;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+
+    /* スライダーのカスタマイズ */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #1e293b;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      border: 2px solid #0f172a;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #38bdf8;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+      border: 2px solid #0f172a;
+    }
+
+    /* 発音時のパルスアニメーション */
+    @keyframes hit-pulse {
+      0% { transform: scale(1.18); filter: brightness(1.45); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .step-hit {
+      animation: hit-pulse 0.16s ease-out;
+    }
+
+    /* Grid領域のスクロールバーを控えめに */
+    .grid-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .grid-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 999px;
+    }
+    .grid-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
+    /* タッチ操作の快適化 */
+    .touch-pad {
+      touch-action: manipulation;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-sky-500/30">
+
+  <!-- メインコンテナ -->
+  <div class="w-full max-w-4xl mx-auto px-3 sm:px-5 py-3 sm:py-5 flex flex-col gap-3 sm:gap-4 flex-1">
+
+    <!-- ヘッダー -->
+    <header class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg backdrop-blur">
+      <div>
+        <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+          Step Sequencer & Color Mapping
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+          同じ16ステップの音で「表示形式」と「色の意味」をリアルタイム比較
+        </p>
+      </div>
+      <!-- Playステータスバッジ -->
+      <div id="statusBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
+        Stopped
+      </div>
+    </header>
+
+    <!-- コントロールバー（Play・BPM・Swing・パターン操作） -->
+    <section class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3 sm:p-4 shadow-lg flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Play・Stop・プリセット・Clear -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="playBtn" class="touch-pad flex items-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 transition shadow-[0_0_15px_rgba(16,185,129,0.4)]">
+            <svg id="playIcon" class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <span id="playText">Play</span>
+          </button>
+
+          <button id="presetBtn" class="touch-pad px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 border border-slate-700 transition">
+            初期パターン
+          </button>
+
+          <button id="clearBtn" class="touch-pad px-3 py-2.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-rose-950/60 hover:text-rose-300 hover:border-rose-800 active:scale-95 text-slate-300 border border-slate-700 transition">
+            Clear
+          </button>
+        </div>
+
+        <!-- BPM & Swing調整 -->
+        <div class="flex flex-wrap items-center gap-4 flex-1 justify-end min-w-[240px]">
+          <!-- BPM -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-400">BPM</span>
+            <button id="bpmMinus" class="touch-pad w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold flex items-center justify-center active:scale-90">−</button>
+            <span id="bpmVal" class="w-9 text-center text-sm font-bold tabular-nums text-sky-400">120</span>
+            <button id="bpmPlus" class="touch-pad w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold flex items-center justify-center active:scale-90">＋</button>
+            <input id="bpmSlider" type="range" min="60" max="180" value="120" class="w-20 sm:w-24 hidden sm:block" />
+          </div>
+
+          <!-- Swing -->
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-slate-400">Swing</span>
+            <input id="swingSlider" type="range" min="0" max="50" value="0" class="w-20 sm:w-24" />
+            <span id="swingVal" class="w-9 text-right text-xs font-bold tabular-nums text-amber-400">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 表示モード切替・Color Mode切替・編集ツール -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2.5 border-t border-slate-800/80">
+        <!-- 1. 表示モード（タブ） -->
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">表示モード</span>
+          <div class="grid grid-cols-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button data-view="grid" class="view-tab touch-pad py-1.5 px-2 rounded-lg text-xs font-bold transition bg-slate-800 text-white shadow">
+              Grid
+            </button>
+            <button data-view="circle" class="view-tab touch-pad py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200">
+              Rhythm Circle
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Color Mode -->
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Color Mode（色の意味）</span>
+          <div class="grid grid-cols-4 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5">
+            <button data-color="sound" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-slate-800 text-white">音色</button>
+            <button data-color="velocity" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">強弱</button>
+            <button data-color="prob" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">確率</button>
+            <button data-color="poly" class="color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">位相</button>
+          </div>
+        </div>
+
+        <!-- 3. タップ編集ツール -->
+        <div class="flex flex-col gap-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">タップ時の編集ツール</span>
+          <div class="grid grid-cols-3 bg-slate-950 p-1 rounded-xl border border-slate-800 gap-0.5">
+            <button data-tool="toggle" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-sky-500/20 text-sky-300 border border-sky-500/40">ON/OFF</button>
+            <button data-tool="velocity" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">強弱変更</button>
+            <button data-tool="prob" class="tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200">確率変更</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- メインビューエリア（Grid / Rhythm Circle） -->
+    <main class="bg-slate-900/70 border border-slate-800 rounded-2xl p-3 sm:p-5 shadow-xl flex flex-col justify-center min-h-[270px] sm:min-h-[340px] relative overflow-hidden">
+
+      <!-- 1. Grid（ステップシーケンサー）ビュー -->
+      <div id="gridView" class="w-full overflow-x-auto grid-scroll pb-1">
+        <div class="min-w-[600px] flex flex-col gap-2.5">
+          <!-- ステップ番号ヘッダー -->
+          <div class="grid grid-cols-[90px_repeat(16,1fr)] gap-1.5 items-center text-center">
+            <div class="text-[11px] font-semibold text-slate-500 text-left pl-1">TRACK</div>
+            <div id="stepNumbers" class="contents"></div>
+          </div>
+
+          <!-- トラック行コンテナ -->
+          <div id="tracksContainer" class="flex flex-col gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 2. Rhythm Circle（円環表示）ビュー -->
+      <div id="circleView" class="hidden w-full flex flex-col items-center justify-center">
+        <div class="relative w-full max-w-[360px] aspect-square">
+          <canvas id="circleCanvas" class="w-full h-full block cursor-pointer touch-pad"></canvas>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-2 text-center">
+          円上のドットをタップして直接編集できます（外周: Hi-Hat / 中周: Snare / 内周: Kick）
+        </p>
+      </div>
+
+    </main>
+
+    <!-- 下部：Color Mode凡例（Legend） -->
+    <footer class="bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-3 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div id="legendTitle" class="text-xs font-bold text-slate-200 whitespace-nowrap">
+        凡例：音色 (Color Coding)
+      </div>
+      <div id="legendItems" class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-300">
+        <!-- JSで動的に描画 -->
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- アプリケーションロジック -->
+  <script>
+    /**
+     * Web Audio API ドラムシンセ & ステップシーケンサー
+     */
+
+    // =========================================================================
+    // 1. 状態・定数定義
+    // =========================================================================
+    const STEPS = 16;
+    const TRACKS = [
+      { id: 'kick',  name: 'Kick',   label: 'Kick',     soundColor: '#fb7185', soundBg: 'rgba(251, 113, 133, 0.25)', mute: false },
+      { id: 'snare', name: 'Snare',  label: 'Snare',     soundColor: '#38bdf8', soundBg: 'rgba(56, 189, 248, 0.25)',  mute: false },
+      { id: 'hat',   name: 'Hi-Hat', label: 'Hi-Hat', soundColor: '#fbbf24', soundBg: 'rgba(251, 191, 36, 0.25)',  mute: false },
+    ];
+
+    // 強弱レベル（1: 弱, 2: 中, 3: 強）
+    const VELOCITY_LEVELS = [1, 2, 3];
+    const VELOCITY_GAIN = { 1: 0.35, 2: 0.68, 3: 1.0 };
+    const VELOCITY_LABELS = { 1: '弱', 2: '中', 3: '強' };
+    const VELOCITY_COLORS = {
+      1: '#3b82f6', // 寒色: ブルー（弱）
+      2: '#a855f7', // 中間: パープル（中）
+      3: '#f97316', // 暖色: オレンジ（強）
+    };
+
+    // 発音確率レベル
+    const PROB_LEVELS = [100, 75, 50, 25];
+    const PROB_COLORS = {
+      100: '#10b981', // エメラルド
+      75:  '#06b6d4', // シアン
+      50:  '#eab308', // イエロー
+      25:  '#f43f5e', // ローズ
+    };
+
+    // ポリリズム位相カラー（各トラックで異なる周期のグループを色相で可視化）
+    // Kick: 4拍グループ(4), Snare: 3拍グループ(3), Hi-Hat: 5拍グループ(5)
+    const POLY_CYCLES = { kick: 4, snare: 3, hat: 5 };
+    const POLY_PALETTE = ['#22d3ee', '#818cf8', '#f472b6', '#fb923c', '#a3e635'];
+
+    // 各ステップのデータ構造: { active: boolean, vel: 1|2|3, prob: 100|75|50|25 }
+    let pattern = {};
+
+    // UI・Play状態
+    let isPlaying = false;
+    let bpm = 120;
+    let swing = 0; // 0〜50 (%)
+    let currentStep = -1;
+    let viewMode = 'grid';    // 'grid' | 'circle'
+    let colorMode = 'sound';  // 'sound' | 'velocity' | 'prob' | 'poly'
+    let editTool = 'toggle';  // 'toggle' | 'velocity' | 'prob'
+
+    // 発音フィードバック用の最終トリガー時刻（視覚パルス用）
+    let lastHitTime = {
+      kick:  new Array(STEPS).fill(0),
+      snare: new Array(STEPS).fill(0),
+      hat:   new Array(STEPS).fill(0),
+    };
+
+    // スケジューラー用
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let timerId = null;
+    let nextNoteTime = 0;
+    let scheduledStep = 0;
+    const lookahead = 25.0;        // ms
+    const scheduleAheadTime = 0.1; // sec
+
+    // =========================================================================
+    // 2. パターン初期化
+    // =========================================================================
+    function createEmptyPattern() {
+      const p = {};
+      TRACKS.forEach(t => {
+        p[t.id] = Array.from({ length: STEPS }, () => ({
+          active: false,
+          vel: 2,
+          prob: 100,
+        }));
+      });
+      return p;
+    }
+
+    function loadPresetPattern() {
+      pattern = createEmptyPattern();
+      // 基本の4つ打ち＋裏ハットのグルーヴ（強弱と確率も少し織り交ぜて違いを分かりやすく）
+      const kickSteps = [
+        [0, 3, 100], [4, 3, 100], [8, 3, 100], [12, 3, 100], [14, 1, 50]
+      ];
+      kickSteps.forEach(([s, v, p]) => {
+        pattern.kick[s] = { active: true, vel: v, prob: p };
+      });
+
+      const snareSteps = [
+        [4, 3, 100], [12, 3, 100], [15, 1, 75]
+      ];
+      snareSteps.forEach(([s, v, p]) => {
+        pattern.snare[s] = { active: true, vel: v, prob: p };
+      });
+
+      for (let s = 0; s < STEPS; s += 2) {
+        const vel = (s % 4 === 2) ? 3 : 2;
+        const prob = (s === 6 || s === 14) ? 75 : 100;
+        pattern.hat[s] = { active: true, vel, prob };
+      }
+      pattern.hat[11] = { active: true, vel: 1, prob: 50 };
+      pattern.hat[15] = { active: true, vel: 2, prob: 25 };
+
+      renderGrid();
+      drawCircle();
+    }
+
+    // =========================================================================
+    // 3. Web Audio API ドラム合成
+    // =========================================================================
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+
+        // Snare・Hi-Hat用のホワイトノイズバッファを生成
+        const bufferSize = audioCtx.sampleRate * 1.0;
+        noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = Math.random() * 2 - 1;
+        }
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    // Kick: ピッチエンベロープ付きサイン波＋アタックパンチ
+    function playKick(time, gainLevel) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(150, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.12);
+
+      gain.gain.setValueAtTime(0.95 * gainLevel, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.3);
+    }
+
+    // Snare: バンドパスノイズ＋短いボディ音
+    function playSnare(time, gainLevel) {
+      // ノイズ成分
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1800, time);
+      filter.Q.setValueAtTime(0.8, time);
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.6 * gainLevel, time);
+      noiseGain.gain.exponentialRampToValueAtTime(0.01, time + 0.16);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noise.start(time);
+      noise.stop(time + 0.18);
+
+      // ボディ音
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(200, time);
+      osc.frequency.exponentialRampToValueAtTime(95, time + 0.08);
+      oscGain.gain.setValueAtTime(0.45 * gainLevel, time);
+      oscGain.gain.exponentialRampToValueAtTime(0.01, time + 0.1);
+
+      osc.connect(oscGain);
+      oscGain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.11);
+    }
+
+    // Hi-Hat: ハイパスノイズ（クローズド系）
+    function playHat(time, gainLevel) {
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(7500, time);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.32 * gainLevel, time);
+      gain.gain.exponentialRampToValueAtTime(0.005, time + 0.055);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(time);
+      noise.stop(time + 0.06);
+    }
+
+    function triggerSound(trackId, time, vel) {
+      const gainLevel = VELOCITY_GAIN[vel] || 0.7;
+      if (trackId === 'kick') playKick(time, gainLevel);
+      else if (trackId === 'snare') playSnare(time, gainLevel);
+      else if (trackId === 'hat') playHat(time, gainLevel);
+    }
+
+    // =========================================================================
+    // 4. スケジューラー（Swing・確率判定付き）
+    // =========================================================================
+    function nextNote() {
+      const secondsPerBeat = 60.0 / bpm;
+      const sixteenth = secondsPerBeat * 0.25;
+      // Swing: 偶数ステップ（0,2,4...）を遅らせ、奇数ステップを早めてトータル長を保持
+      const swingOffset = (swing / 100) * (sixteenth * 0.66);
+      if (scheduledStep % 2 === 0) {
+        nextNoteTime += sixteenth + swingOffset;
+      } else {
+        nextNoteTime += sixteenth - swingOffset;
+      }
+      scheduledStep = (scheduledStep + 1) % STEPS;
+    }
+
+    function scheduleNote(stepIndex, time) {
+      const nowMs = performance.now();
+      const hitDelayMs = Math.max(0, (time - audioCtx.currentTime) * 1000);
+
+      // 各トラックのステップを判定・発音
+      TRACKS.forEach(track => {
+        if (track.mute) return;
+        const cell = pattern[track.id][stepIndex];
+        if (!cell.active) return;
+
+        // 確率判定
+        const roll = Math.random() * 100;
+        if (roll <= cell.prob) {
+          triggerSound(track.id, time, cell.vel);
+          setTimeout(() => {
+            lastHitTime[track.id][stepIndex] = performance.now();
+            flashGridCell(track.id, stepIndex);
+          }, hitDelayMs);
+        }
+      });
+
+      // プレイヘッド表示の更新
+      setTimeout(() => {
+        currentStep = stepIndex;
+        updatePlayheadUI();
+        if (viewMode === 'circle') drawCircle();
+      }, hitDelayMs);
+    }
+
+    function scheduler() {
+      while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
+        scheduleNote(scheduledStep, nextNoteTime);
+        nextNote();
+      }
+      timerId = setTimeout(scheduler, lookahead);
+    }
+
+    function togglePlay() {
+      initAudio();
+      isPlaying = !isPlaying;
+
+      const playBtn = document.getElementById('playBtn');
+      const playText = document.getElementById('playText');
+      const playIcon = document.getElementById('playIcon');
+      const badge = document.getElementById('statusBadge');
+
+      if (isPlaying) {
+        scheduledStep = 0;
+        nextNoteTime = audioCtx.currentTime + 0.05;
+        scheduler();
+
+        playBtn.classList.remove('bg-emerald-500', 'hover:bg-emerald-400', 'shadow-[0_0_15px_rgba(16,185,129,0.4)]');
+        playBtn.classList.add('bg-rose-500', 'hover:bg-rose-400', 'shadow-[0_0_15px_rgba(244,63,94,0.45)]');
+        playText.textContent = 'Stop';
+        playIcon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+        badge.textContent = 'Play中';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      } else {
+        clearTimeout(timerId);
+        currentStep = -1;
+        updatePlayheadUI();
+        if (viewMode === 'circle') drawCircle();
+
+        playBtn.classList.add('bg-emerald-500', 'hover:bg-emerald-400', 'shadow-[0_0_15px_rgba(16,185,129,0.4)]');
+        playBtn.classList.remove('bg-rose-500', 'hover:bg-rose-400', 'shadow-[0_0_15px_rgba(244,63,94,0.45)]');
+        playText.textContent = 'Play';
+        playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+        badge.textContent = 'Stopped';
+        badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+      }
+    }
+
+    // =========================================================================
+    // 5. カラーマッピング計算ロジック
+    // =========================================================================
+    function getStepVisual(track, stepIndex, cell) {
+      if (!cell.active) {
+        return {
+          bg: (Math.floor(stepIndex / 4) % 2 === 0) ? '#151c2c' : '#0f1623',
+          border: '#1e293b',
+          glow: 'none',
+          opacity: 1,
+          badge: '',
+          dotColor: '#253147',
+        };
+      }
+
+      if (colorMode === 'sound') {
+        return {
+          bg: track.soundColor,
+          border: track.soundColor,
+          glow: `0 0 12px ${track.soundColor}66`,
+          opacity: 1,
+          badge: '',
+          dotColor: track.soundColor,
+        };
+      }
+
+      if (colorMode === 'velocity') {
+        const c = VELOCITY_COLORS[cell.vel];
+        return {
+          bg: c,
+          border: c,
+          glow: cell.vel === 3 ? `0 0 14px ${c}99` : `0 0 6px ${c}44`,
+          opacity: cell.vel === 1 ? 0.65 : cell.vel === 2 ? 0.85 : 1,
+          badge: VELOCITY_LABELS[cell.vel],
+          dotColor: c,
+        };
+      }
+
+      if (colorMode === 'prob') {
+        const c = PROB_COLORS[cell.prob];
+        return {
+          bg: c,
+          border: c,
+          glow: `0 0 10px ${c}55`,
+          opacity: 0.4 + (cell.prob / 100) * 0.6,
+          badge: `${cell.prob}`,
+          dotColor: c,
+        };
+      }
+
+      // colorMode === 'poly'（ポリリズム位相）
+      const cycle = POLY_CYCLES[track.id];
+      const phaseIdx = stepIndex % cycle;
+      const c = POLY_PALETTE[phaseIdx % POLY_PALETTE.length];
+      return {
+        bg: c,
+        border: c,
+        glow: phaseIdx === 0 ? `0 0 14px ${c}aa` : `0 0 6px ${c}44`,
+        opacity: phaseIdx === 0 ? 1 : 0.72,
+        badge: `${phaseIdx + 1}`,
+        dotColor: c,
+      };
+    }
+
+    // 凡例（Legend）の更新
+    function updateLegend() {
+      const titleEl = document.getElementById('legendTitle');
+      const itemsEl = document.getElementById('legendItems');
+
+      const chip = (color, text) => `
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-3 h-3 rounded-sm inline-block shadow-sm" style="background:${color}"></span>
+          <span>${text}</span>
+        </span>`;
+
+      if (colorMode === 'sound') {
+        titleEl.textContent = '凡例：音色 (Color Coding)';
+        itemsEl.innerHTML =
+          chip('#fb7185', 'Kick（低音）') +
+          chip('#38bdf8', 'Snare（中音）') +
+          chip('#fbbf24', 'Hi-Hat（高音）');
+      } else if (colorMode === 'velocity') {
+        titleEl.textContent = '凡例：強弱 (Velocity Heatmap)';
+        itemsEl.innerHTML =
+          chip(VELOCITY_COLORS[1], '弱 (35%)') +
+          chip(VELOCITY_COLORS[2], '中 (68%)') +
+          chip(VELOCITY_COLORS[3], '強 (100%)');
+      } else if (colorMode === 'prob') {
+        titleEl.textContent = '凡例：確率 (Probability)';
+        itemsEl.innerHTML =
+          chip(PROB_COLORS[100], '100% 必ず鳴る') +
+          chip(PROB_COLORS[75], '75%') +
+          chip(PROB_COLORS[50], '50%') +
+          chip(PROB_COLORS[25], '25% まれに鳴る');
+      } else {
+        titleEl.textContent = '凡例：ポリリズム位相 (Phase)';
+        itemsEl.innerHTML =
+          '<span class="text-slate-400">周期の頭(1)から色相が回転:</span>' +
+          chip(POLY_PALETTE[0], '1拍目(頭)') +
+          chip(POLY_PALETTE[1], '2') +
+          chip(POLY_PALETTE[2], '3') +
+          chip(POLY_PALETTE[3], '4') +
+          chip(POLY_PALETTE[4], '5') +
+          '<span class="text-slate-500 text-[10px]">(Kick:4 / Snare:3 / Hat:5周期)</span>';
+      }
+    }
+
+    // =========================================================================
+    // 6. ステップ操作（編集ツール）
+    // =========================================================================
+    function handleStepTap(trackId, stepIndex) {
+      initAudio();
+      const cell = pattern[trackId][stepIndex];
+
+      if (editTool === 'toggle') {
+        cell.active = !cell.active;
+        if (cell.active && !isPlaying) {
+          triggerSound(trackId, audioCtx.currentTime, cell.vel);
+        }
+      } else if (editTool === 'velocity') {
+        if (!cell.active) {
+          cell.active = true;
+          cell.vel = 3;
+        } else {
+          const idx = VELOCITY_LEVELS.indexOf(cell.vel);
+          cell.vel = VELOCITY_LEVELS[(idx + 1) % VELOCITY_LEVELS.length];
+        }
+        if (!isPlaying) triggerSound(trackId, audioCtx.currentTime, cell.vel);
+      } else if (editTool === 'prob') {
+        if (!cell.active) {
+          cell.active = true;
+          cell.prob = 100;
+        } else {
+          const idx = PROB_LEVELS.indexOf(cell.prob);
+          cell.prob = PROB_LEVELS[(idx + 1) % PROB_LEVELS.length];
+        }
+      }
+
+      renderGrid();
+      drawCircle();
+    }
+
+    // =========================================================================
+    // 7. Gridビュー描画
+    // =========================================================================
+    function renderStepNumbers() {
+      const container = document.getElementById('stepNumbers');
+      container.innerHTML = '';
+      for (let s = 0; s < STEPS; s++) {
+        const el = document.createElement('div');
+        const isBeat = s % 4 === 0;
+        el.id = `step-num-${s}`;
+        el.textContent = s + 1;
+        el.className = `text-[11px] font-bold py-0.5 rounded-md transition ${
+          isBeat ? 'text-slate-200' : 'text-slate-500'
+        }`;
+        container.appendChild(el);
+      }
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('tracksContainer');
+      container.innerHTML = '';
+
+      TRACKS.forEach(track => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-[90px_repeat(16,1fr)] gap-1.5 items-center';
+
+        // トラックヘッダー（ミュート切替可能）
+        const head = document.createElement('button');
+        head.className = `touch-pad flex flex-col items-start justify-center px-2.5 py-2 rounded-xl border text-left transition ${
+          track.mute
+            ? 'bg-slate-900/40 border-slate-800 opacity-45'
+            : 'bg-slate-800/80 border-slate-700 hover:border-slate-500'
+        }`;
+        head.innerHTML = `
+          <span class="text-xs font-bold leading-tight flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full" style="background:${track.soundColor}"></span>
+            ${track.name}
+          </span>
+          <span class="text-[10px] text-slate-400 leading-tight mt-0.5">${track.mute ? 'MUTE中' : track.label}</span>
+        `;
+        head.onclick = () => {
+          track.mute = !track.mute;
+          renderGrid();
+          drawCircle();
+        };
+        row.appendChild(head);
+
+        // 16個のステップパッド
+        for (let s = 0; s < STEPS; s++) {
+          const cell = pattern[track.id][s];
+          const vis = getStepVisual(track, s, cell);
+          const btn = document.createElement('button');
+          btn.id = `cell-${track.id}-${s}`;
+          btn.className = `touch-pad relative aspect-square w-full min-h-[38px] rounded-lg border transition-transform active:scale-90 flex items-center justify-center text-[10px] font-extrabold text-slate-950`;
+          btn.style.backgroundColor = vis.bg;
+          btn.style.borderColor = (s === currentStep) ? '#ffffff' : vis.border;
+          btn.style.boxShadow = (s === currentStep)
+            ? `0 0 12px rgba(255,255,255,0.55), ${vis.glow}`
+            : vis.glow;
+          btn.style.opacity = vis.opacity;
+
+          if (vis.badge) {
+            btn.textContent = vis.badge;
+          }
+
+          btn.onclick = () => handleStepTap(track.id, s);
+          row.appendChild(btn);
+        }
+
+        container.appendChild(row);
+      });
+
+      updatePlayheadUI();
+    }
+
+    function updatePlayheadUI() {
+      for (let s = 0; s < STEPS; s++) {
+        const numEl = document.getElementById(`step-num-${s}`);
+        if (numEl) {
+          if (s === currentStep) {
+            numEl.className = 'text-[11px] font-extrabold py-0.5 rounded-md bg-white text-slate-950 shadow-[0_0_10px_rgba(255,255,255,0.7)]';
+          } else {
+            numEl.className = `text-[11px] font-bold py-0.5 rounded-md transition ${s % 4 === 0 ? 'text-slate-200' : 'text-slate-500'}`;
+          }
+        }
+
+        TRACKS.forEach(track => {
+          const btn = document.getElementById(`cell-${track.id}-${s}`);
+          if (!btn) return;
+          const cell = pattern[track.id][s];
+          const vis = getStepVisual(track, s, cell);
+          if (s === currentStep) {
+            btn.style.borderColor = '#ffffff';
+            btn.style.boxShadow = `0 0 12px rgba(255,255,255,0.6), ${vis.glow}`;
+          } else {
+            btn.style.borderColor = vis.border;
+            btn.style.boxShadow = vis.glow;
+          }
+        });
+      }
+    }
+
+    function flashGridCell(trackId, stepIndex) {
+      const btn = document.getElementById(`cell-${trackId}-${stepIndex}`);
+      if (!btn) return;
+      btn.classList.remove('step-hit');
+      void btn.offsetWidth; // reflowでアニメーション再発火
+      btn.classList.add('step-hit');
+    }
+
+    // =========================================================================
+    // 8. Rhythm Circle（円環Canvas）描画 & タップ判定
+    // =========================================================================
+    const circleCanvas = document.getElementById('circleCanvas');
+    const ctx = circleCanvas.getContext('2d');
+    let circleLayout = { cx: 0, cy: 0, radii: [] };
+
+    function resizeCircleCanvas() {
+      const rect = circleCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      circleCanvas.width = rect.width * dpr;
+      circleCanvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const size = Math.min(rect.width, rect.height);
+      circleLayout = {
+        cx: rect.width / 2,
+        cy: rect.height / 2,
+        // 内側から Kick, Snare, Hi-Hat
+        radii: [size * 0.20, size * 0.31, size * 0.42],
+        nodeRadius: size * 0.036,
+      };
+    }
+
+    function drawCircle() {
+      if (viewMode !== 'circle') return;
+      const rect = circleCanvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      if (circleCanvas.width === 0) resizeCircleCanvas();
+
+      const { cx, cy, radii, nodeRadius } = circleLayout;
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const now = performance.now();
+
+      // 4拍ごとの補助線（十字）
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+      ctx.lineWidth = 1;
+      for (let b = 0; b < 4; b++) {
+        const ang = (b * Math.PI) / 2 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * (radii[2] + 18), cy + Math.sin(ang) * (radii[2] + 18));
+        ctx.stroke();
+      }
+
+      // プレイヘッド（回転する光線）
+      if (currentStep >= 0) {
+        const ang = (currentStep / STEPS) * Math.PI * 2 - Math.PI / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#ffffff';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(ang) * (radii[2] + 16), cy + Math.sin(ang) * (radii[2] + 16));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 各トラックのリングと16ステップのドット
+      TRACKS.forEach((track, tIdx) => {
+        const r = radii[tIdx];
+
+        // ベースリング
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = track.mute ? 'rgba(51,65,85,0.3)' : 'rgba(100,116,139,0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // 16ステップドット
+        for (let s = 0; s < STEPS; s++) {
+          const ang = (s / STEPS) * Math.PI * 2 - Math.PI / 2;
+          const x = cx + Math.cos(ang) * r;
+          const y = cy + Math.sin(ang) * r;
+
+          const cell = pattern[track.id][s];
+          const vis = getStepVisual(track, s, cell);
+          const timeSinceHit = now - lastHitTime[track.id][s];
+          const isFlashing = timeSinceHit < 160;
+          const radius = cell.active
+            ? nodeRadius * (isFlashing ? 1.4 : 1.05)
+            : nodeRadius * (s % 4 === 0 ? 0.65 : 0.48);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.globalAlpha = track.mute ? 0.25 : vis.opacity;
+          ctx.fillStyle = cell.active ? vis.dotColor : (s % 4 === 0 ? '#475569' : '#253147');
+
+          if (cell.active) {
+            ctx.shadowColor = vis.dotColor;
+            ctx.shadowBlur = isFlashing ? 18 : 8;
+          }
+          ctx.fill();
+
+          // 現在のステップは白枠強調
+          if (s === currentStep) {
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      });
+
+      // 中央のステップ表示
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '700 18px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(currentStep >= 0 ? `${currentStep + 1}` : '16', cx, cy - 4);
+      ctx.fillStyle = '#64748b';
+      ctx.font = '600 9px Inter, sans-serif';
+      ctx.fillText('STEP', cx, cy + 12);
+    }
+
+    // 円環キャンバス上のタップで最寄りのドットをトグル
+    circleCanvas.addEventListener('click', (e) => {
+      const rect = circleCanvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      const { cx, cy, radii, nodeRadius } = circleLayout;
+
+      let closest = null;
+      let minDist = nodeRadius * 2.2;
+
+      TRACKS.forEach((track, tIdx) => {
+        const r = radii[tIdx];
+        for (let s = 0; s < STEPS; s++) {
+          const ang = (s / STEPS) * Math.PI * 2 - Math.PI / 2;
+          const dx = x - (cx + Math.cos(ang) * r);
+          const dy = y - (cy + Math.sin(ang) * r);
+          const dist = Math.hypot(dx, dy);
+          if (dist < minDist) {
+            minDist = dist;
+            closest = { trackId: track.id, step: s };
+          }
+        }
+      });
+
+      if (closest) {
+        handleStepTap(closest.trackId, closest.step);
+      }
+    });
+
+    // =========================================================================
+    // 9. UIイベントバインディング
+    // =========================================================================
+    document.getElementById('playBtn').addEventListener('click', togglePlay);
+    document.getElementById('presetBtn').addEventListener('click', () => {
+      loadPresetPattern();
+    });
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      pattern = createEmptyPattern();
+      renderGrid();
+      drawCircle();
+    });
+
+    // BPM
+    const bpmVal = document.getElementById('bpmVal');
+    const bpmSlider = document.getElementById('bpmSlider');
+    function setBpm(v) {
+      bpm = Math.max(60, Math.min(180, v));
+      bpmVal.textContent = bpm;
+      bpmSlider.value = bpm;
+    }
+    document.getElementById('bpmMinus').addEventListener('click', () => setBpm(bpm - 5));
+    document.getElementById('bpmPlus').addEventListener('click', () => setBpm(bpm + 5));
+    bpmSlider.addEventListener('input', (e) => setBpm(Number(e.target.value)));
+
+    // Swing
+    const swingVal = document.getElementById('swingVal');
+    document.getElementById('swingSlider').addEventListener('input', (e) => {
+      swing = Number(e.target.value);
+      swingVal.textContent = `${swing}%`;
+    });
+
+    // 表示モードタブ
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.view;
+        document.querySelectorAll('.view-tab').forEach(b => {
+          b.className = 'view-tab touch-pad py-1.5 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-slate-200';
+        });
+        btn.className = 'view-tab touch-pad py-1.5 px-2 rounded-lg text-xs font-bold transition bg-slate-800 text-white shadow';
+
+        if (viewMode === 'grid') {
+          document.getElementById('gridView').classList.remove('hidden');
+          document.getElementById('circleView').classList.add('hidden');
+        } else {
+          document.getElementById('gridView').classList.add('hidden');
+          document.getElementById('circleView').classList.remove('hidden');
+          resizeCircleCanvas();
+          drawCircle();
+        }
+      });
+    });
+
+    // Color Modeタブ
+    document.querySelectorAll('.color-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        colorMode = btn.dataset.color;
+        document.querySelectorAll('.color-tab').forEach(b => {
+          b.className = 'color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200';
+        });
+        btn.className = 'color-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-slate-800 text-white';
+
+        updateLegend();
+        renderGrid();
+        drawCircle();
+      });
+    });
+
+    // 編集ツールタブ
+    document.querySelectorAll('.tool-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        editTool = btn.dataset.tool;
+        document.querySelectorAll('.tool-tab').forEach(b => {
+          b.className = 'tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition text-slate-400 hover:text-slate-200';
+        });
+        btn.className = 'tool-tab touch-pad py-1.5 px-1 rounded-lg text-[11px] font-bold transition bg-sky-500/20 text-sky-300 border border-sky-500/40';
+      });
+    });
+
+    // リサイズ対応
+    window.addEventListener('resize', () => {
+      if (viewMode === 'circle') {
+        resizeCircleCanvas();
+        drawCircle();
+      }
+    });
+
+    // 初期描画
+    window.onload = () => {
+      renderStepNumbers();
+      updateLegend();
+      loadPresetPattern();
+    };
+  </script>
+</body>
+</html>
